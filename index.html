@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI Jesué — companheiro de IA para educadores</title>
+<title>Tutor HVAC — Refrigeração e Climatização do Prof. Jesué</title>
 <style>
   :root{--azul:#12264a;--dourado:#c9a227;--fundo:#f7f4ec;--texto:#1c2430}
   *{box-sizing:border-box} body{margin:0;font-family:Georgia,serif;background:var(--fundo);color:var(--texto)}
@@ -69,32 +69,33 @@
 <body>
 <header>
   <div>
-    <h1>AI Jesué <span class="selo">IA, não o professor</span></h1>
-    <p>Companheiro intelectual de IA prática para educadores, a partir dos Módulos 1 a 3 do curso e dos livros do professor. Evolução do Oráculo da IA.</p>
+    <h1>Tutor HVAC <span class="selo">IA, não o professor</span></h1>
+    <p>Tutor de estudo de Refrigeração e Climatização dos alunos do Prof. Jesué Graciliano da Silva: psicrometria, COP, câmaras frias, SH/SC, inverter e fluidos A2L.</p>
   </div>
 </header>
 <main>
-  <section id="palco" aria-label="Mascote do AI Jesué">
+  <section id="palco" aria-label="Mascote do Tutor HVAC">
     <div id="bonequinho" title="Clique para ele falar">
       <!-- Um único vídeo do bonequinho para todas as perguntas: roda em
            loop (mudo) enquanto a resposta em áudio toca. -->
       <video id="videoBonequinho" src="assets/bonequinho-falando.mp4"
              poster="assets/mascote.jpg" muted loop playsinline preload="metadata"
-             aria-label="Bonequinho do Prof. Jesué, mascote do AI Jesué, em vídeo"></video>
+             aria-label="Bonequinho do Prof. Jesué, mascote do Tutor HVAC, em vídeo"></video>
     </div>
-    <p id="fala">Oi! Pergunte sobre IA na educação que eu respondo com o material do professor.</p>
+    <p id="fala">Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.</p>
     <div class="controlesAudio">
       <button type="button" id="audioToggle" aria-pressed="true">🔊 Áudio da resposta: ligado</button>
       <button type="button" id="pausarAudio" aria-label="Pausar ou retomar o áudio da resposta">⏸ Pausar áudio</button>
     </div>
   </section>
   <div id="chat">
-    <div class="msg avatar">Olá! Eu sou o AI Jesué, uma inteligência artificial construída a partir do material do Prof. Jesué Graciliano da Silva. Pergunte sobre IA generativa na educação: respondo só com base nos módulos do curso e nos livros do professor, e cito de onde tirei cada resposta.</div>
+    <div class="msg avatar">Olá! Eu sou o Tutor HVAC, uma inteligência artificial de estudo construída a partir do material do Prof. Jesué Graciliano da Silva. Pergunte sobre psicrometria, COP, câmaras frias, superaquecimento, inverter ou fluidos: eu explico o conceito, guio o cálculo e cito a fonte. Não faço atividade avaliativa por você — ajudo você a conseguir fazer sozinho.</div>
   </div>
   <div class="atalhos">
-    <button type="button" data-q="O que é o Teste de Turing?">Teste de Turing</button>
-    <button type="button" data-q="Como começo a usar IA nas minhas aulas?">Começar na sala de aula</button>
-    <button type="button" data-q="Meus alunos estão copiando a tarefa com IA. O que faço?">Alunos copiando com IA</button>
+    <button type="button" data-q="Por que a temperatura de bulbo úmido é menor que a de bulbo seco?">Bulbo úmido × bulbo seco</button>
+    <button type="button" data-q="Como calculo o superaquecimento e o sub-resfriamento?">Calcular SH e SC</button>
+    <button type="button" data-q="Quais são as parcelas da carga térmica de uma câmara fria?">Carga térmica de câmara fria</button>
+    <button type="button" data-q="O split inverter está com SH alto e SC baixo. O que pode ser?">Diagnóstico inverter</button>
   </div>
   <form id="form">
     <input id="pergunta" placeholder="Escreva sua pergunta..." autocomplete="off" required>
@@ -102,12 +103,12 @@
   </form>
 </main>
 <footer>
-  AI Jesué é uma IA de ensino; as respostas citam as fontes e podem conter erros. Para decisões oficiais, fale com o professor.<br>
-  Aluno do curso? Continue também no <a href="https://jesuegraciliano.github.io/oraculoIA/" target="_blank" rel="noopener">Oráculo da IA Generativa</a>.
+  O Tutor HVAC é uma IA de estudo; as respostas citam as fontes e podem conter erros. Valores de tabela são para estudo: em campo, vale o manual do fabricante e a norma vigente.<br>
+  Recolhimento, brasagem, vácuo e carga de fluido são atividades supervisionadas: faça com o professor, na bancada. Para decisões oficiais, fale com o professor.
 </footer>
 <script>
 // Endereço do Worker na Cloudflare (veja o README):
-const WORKER_URL = "https://ai-jesue.jesue.workers.dev";
+const WORKER_URL = "https://tutor-hvac.SEU-USUARIO.workers.dev"; // troque pelo endereço real do Worker (README, passo 3)
 const chat = document.getElementById("chat");
 const historico = [];
 function bolha(texto, classe, fonte){
@@ -123,10 +124,10 @@ function bolha(texto, classe, fonte){
 const bonequinho = document.getElementById("bonequinho");
 const fala = document.getElementById("fala");
 const frases = [
-  "Oi! Pergunte sobre IA na educação que eu respondo com o material do professor.",
-  "Sabia que respondo só com os módulos e os livros do professor, citando a fonte?",
-  "Experimente: \u201cComo uso IA sem terceirizar o pensamento?\u201d",
-  "Não faço a tarefa pelo aluno: oriento, dou exemplo e devolvo uma pergunta."
+  "Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.",
+  "Sabia que respondo a partir do livro e das apostilas do professor, citando a fonte?",
+  "Experimente: \u201cComo calculo o superaquecimento?\u201d",
+  "Não faço a atividade avaliativa por você: guio o método e devolvo uma pergunta."
 ];
 let fraseAtual = 0, timerFrase = null;
 function dizer(texto){ fala.style.opacity = 0;
@@ -157,7 +158,7 @@ const videoBonequinho = document.getElementById("videoBonequinho");
 const audioToggle = document.getElementById("audioToggle");
 const pausarAudio = document.getElementById("pausarAudio");
 let audioPausado = false;
-let audioLigado = localStorage.getItem("aiJesueAudio") !== "desligado";
+let audioLigado = localStorage.getItem("tutorHvacAudio") !== "desligado";
 let falasPendentes = 0;
 let audioAtual = null; // <audio> do Runware tocando agora
 let preparandoAudio = false; // buscando a voz no Worker
@@ -219,7 +220,7 @@ atualizarBotaoAudio();
 atualizarBotaoPausar();
 audioToggle.addEventListener("click", ()=>{
   audioLigado = !audioLigado;
-  localStorage.setItem("aiJesueAudio", audioLigado ? "ligado" : "desligado");
+  localStorage.setItem("tutorHvacAudio", audioLigado ? "ligado" : "desligado");
   atualizarBotaoAudio();
   if (!audioLigado) pararFala();
 });
