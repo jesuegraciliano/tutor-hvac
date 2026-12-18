@@ -240,7 +240,7 @@ function comecarVideo(){ videoBonequinho.play().catch(()=>{}); }
 function pararVideo(){ videoBonequinho.pause(); }
 function pararFala(){
   idFala++; preparandoAudio = false;
-  if (audioAtual){ audioAtual.pause(); audioAtual.removeAttribute("src"); audioAtual = null; }
+  if (audioAtual){ audioAtual.pause(); audioAtual = null; }
   if ("speechSynthesis" in window) speechSynthesis.cancel();
   falasPendentes = 0; audioPausado = false; pararVideo();
   bonequinho.classList.remove("falando");
@@ -271,20 +271,36 @@ function falarNavegador(texto){
     speechSynthesis.speak(u);
   });
 }
+let elementoAudio = null; // um único <audio> reutilizado: o iPhone só libera som no elemento tocado pelo usuário
+function obterAudio(){
+  if (!elementoAudio){
+    elementoAudio = new Audio();
+    elementoAudio.setAttribute("playsinline", "");
+    elementoAudio.preload = "auto";
+  }
+  return elementoAudio;
+}
 async function falarResposta(texto){
   pararFala();
   const meuId = idFala;
+  // Destrava o áudio dentro do toque (exigência do Safari/iPhone):
+  // toca um silêncio curtíssimo no mesmo elemento que tocará a voz.
+  const audio = obterAudio();
+  try{
+    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    await audio.play();
+  }catch(e){}
   preparandoAudio = true; atualizarBotaoPausar();
-  estadoMascote("falando", "Preparando a voz... toque em Pausar áudio para cancelar.");
+  estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
   try{
     const r = await fetch(WORKER_URL + "/audio", {method:"POST",
       headers:{"Content-Type":"application/json"},
       body: JSON.stringify({texto: limparParaFala(texto)})});
     const dados = await r.json();
-    if (meuId !== idFala) return; // pausado/parado enquanto preparava
+    if (meuId !== idFala) return;
     preparandoAudio = false;
     if (!r.ok || !dados.audioUrl) throw new Error(dados.erro || "sem audio");
-    audioAtual = new Audio(dados.audioUrl);
+    audioAtual = audio;
     falasPendentes = 1; audioPausado = false; atualizarBotaoPausar();
     estadoMascote("falando", "Falando a resposta... clique no bonequinho para parar.");
     comecarVideo();
@@ -293,9 +309,10 @@ async function falarResposta(texto){
       atualizarBotaoPausar(); pararVideo();
       estadoMascote("", frases[fraseAtual]); rodarFrases();
     };
-    audioAtual.onended = terminou;
-    audioAtual.onerror = ()=>{ audioAtual = null; falarNavegador(texto); };
-    await audioAtual.play();
+    audio.onended = terminou;
+    audio.onerror = ()=>{ audioAtual = null; falarNavegador(texto); };
+    audio.src = dados.audioUrl;
+    await audio.play();
   }catch(e){
     if (meuId !== idFala) return;
     preparandoAudio = false;
