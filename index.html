@@ -19,6 +19,9 @@
   .aluno{align-self:flex-end;background:#dbe7f5}
   .avatar{align-self:flex-start;background:#fff;border:1px solid #e3ddcc}
   .fonte{display:block;margin-top:8px;font-size:.8rem;color:#6b7280}
+  .ouvir{display:inline-block;margin-top:10px;border-radius:999px;padding:7px 15px;
+    font-size:.88rem;cursor:pointer;background:transparent;color:var(--azul);
+    border:1px solid var(--dourado);font-weight:bold}
   form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   textarea{flex:1 1 100%;min-width:0;min-height:150px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
   button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer}
@@ -100,6 +103,7 @@ function bolha(texto, classe, fonte){
   d.className = "msg " + classe;
   d.textContent = texto;
   if (fonte){ const s=document.createElement("span"); s.className="fonte"; s.textContent=fonte; d.appendChild(s); }
+  if (classe === "avatar" && texto !== "Pensando...") adicionarBotaoOuvir(d, texto);
   chat.appendChild(d); d.scrollIntoView({behavior:"smooth"});
   return d;
 }
@@ -129,20 +133,117 @@ function estadoMascote(estado, texto){
   if (texto) dizer(texto);
 }
 
+/* Resposta em áudio: voz clonada do professor, pedida ao Worker
+   (POST /audio; a chave fica como segredo no Worker, nunca na página).
+   Só toca ao clicar em OUVIR. Se falhar, cai para a voz do navegador. */
+let audioAtual = null;
+let elementoAudio = null; // um único <audio> reutilizado: o iPhone só libera som no elemento tocado pelo usuário
+let preparandoAudio = false;
+let idFala = 0;
+function obterAudio(){
+  if (!elementoAudio){
+    elementoAudio = new Audio();
+    elementoAudio.setAttribute("playsinline", "");
+    elementoAudio.preload = "auto";
+  }
+  return elementoAudio;
+}
+function pararFala(){
+  idFala++; preparandoAudio = false;
+  if (audioAtual){ audioAtual.pause(); audioAtual.removeAttribute("src"); audioAtual = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  bonequinho.classList.remove("falando");
+}
+function limparParaFala(texto){
+  return texto.replace(/https?:\/\/\S+/g, "link")
+              .replace(/[*_#>`]/g, "")
+              .replace(/\s+/g, " ").trim();
+}
+function vozPtBr(){
+  const vozes = speechSynthesis.getVoices();
+  return vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt-br"))
+      || vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt")) || null;
+}
+if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = vozPtBr;
+function falarNavegador(texto){
+  if (!("speechSynthesis" in window)) return;
+  pararFala();
+  const frasesFala = limparParaFala(texto).match(/[^.!?…]+[.!?…]*/g) || [];
+  if (!frasesFala.length) return;
+  estadoMascote("falando", "Falando a resposta...");
+  let restantes = frasesFala.length;
+  frasesFala.forEach(frase=>{
+    const u = new SpeechSynthesisUtterance(frase.trim());
+    u.lang = "pt-BR"; u.rate = 1;
+    const voz = vozPtBr(); if (voz) u.voice = voz;
+    const terminou = ()=>{
+      if (--restantes <= 0){ estadoMascote("", frases[fraseAtual]); rodarFrases(); }
+    };
+    u.onend = terminou; u.onerror = terminou;
+    speechSynthesis.speak(u);
+  });
+}
+async function falarResposta(texto){
+  pararFala();
+  const meuId = idFala;
+  // Destrava o áudio dentro do toque (exigência do Safari/iPhone):
+  const audio = obterAudio();
+  audio.onended = null; audio.onerror = null;
+  try{
+    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
+    await audio.play();
+  }catch(e){}
+  preparandoAudio = true;
+  estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
+  try{
+    const r = await fetch(WORKER_URL + "/audio", {method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body: JSON.stringify({texto: limparParaFala(texto)})});
+    const dados = await r.json();
+    if (meuId !== idFala) return;
+    preparandoAudio = false;
+    if (!r.ok || !dados.audioUrl) throw new Error(dados.erro || "sem audio");
+    audioAtual = audio;
+    estadoMascote("falando", "Falando a resposta...");
+    const terminou = ()=>{
+      audioAtual = null;
+      estadoMascote("", frases[fraseAtual]); rodarFrases();
+    };
+    audio.onended = terminou;
+    audio.onerror = ()=>{ audioAtual = null; falarNavegador(texto); };
+    audio.src = dados.audioUrl;
+    await audio.play();
+  }catch(e){
+    if (meuId !== idFala) return;
+    preparandoAudio = false;
+    audioAtual = null;
+    falarNavegador(texto);
+  }
+}
+function adicionarBotaoOuvir(destino, texto){
+  const ouvir = document.createElement("button");
+  ouvir.type = "button"; ouvir.className = "ouvir"; ouvir.textContent = "🔊 OUVIR";
+  ouvir.addEventListener("click", ()=>falarResposta(texto));
+  destino.appendChild(document.createElement("br"));
+  destino.appendChild(ouvir);
+}
 document.getElementById("pergunta").addEventListener("input", e=>{
   if (e.target.value.trim()){ estadoMascote("ouvindo", "Estou ouvindo... pode perguntar."); clearInterval(timerFrase); }
   else { estadoMascote("", frases[fraseAtual]); rodarFrases(); }
 });
 const boasVindas = "Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização: explico, guio o cálculo e cito a fonte.";
 document.getElementById("limpar").addEventListener("click", ()=>{
+  pararFala();
   historico.length = 0;
   chat.innerHTML = "";
   document.getElementById("pergunta").value = "";
   document.getElementById("limpar").hidden = true;
   bolha(boasVindas, "avatar");
+  if (window.reiniciarMicrofone) window.reiniciarMicrofone();
   estadoMascote("", frases[fraseAtual]); rodarFrases();
 });
 async function perguntar(q){
+  pararFala();
   document.getElementById("limpar").hidden = false;
   // Mensagens antigas somem quando uma nova pergunta é feita:
   const antigas = [...chat.querySelectorAll(".msg")];
@@ -290,6 +391,19 @@ document.getElementById("form").addEventListener("submit", e=>{
     if (ouvindoVoz || !encerrado){ finalizar(true); return; }
     iniciar();
   });
+  window.reiniciarMicrofone = function(){
+    // Volta o microfone ao estado inicial, pronto para ouvir de novo:
+    encerrado = true;
+    const rec = reconhecimento; reconhecimento = null;
+    if (rec){
+      rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
+      try{ rec.abort(); }catch(e){}
+    }
+    textoFinal = ""; deuErro = false;
+    encerrarVisual();
+    mostrarAviso("");
+    botaoMic.disabled = false;
+  };
 })();
 </script>
 </body>
