@@ -363,12 +363,23 @@ document.getElementById("form").addEventListener("submit", e=>{
   let ouvindoVoz = false;
   let textoFinal = "";
   let deuErro = false;
+  let timerSilencio = null;
+  let timerLimite = null;
+  function limparTimersVoz(){
+    clearTimeout(timerSilencio); clearTimeout(timerLimite);
+    timerSilencio = null; timerLimite = null;
+  }
+  function agendarParada(ms){
+    clearTimeout(timerSilencio);
+    timerSilencio = setTimeout(()=>{ try{ reconhecimento.stop(); }catch(e){} }, ms);
+  }
   function mostrarAviso(texto){
     aviso.textContent = texto || "";
     aviso.hidden = !texto;
   }
   function encerrarVisual(){
     ouvindoVoz = false;
+    limparTimersVoz();
     botaoMic.classList.remove("ouvindo-voz");
     botaoMic.setAttribute("aria-pressed", "false");
     botaoMic.setAttribute("aria-label", "Perguntar por voz pelo microfone");
@@ -391,6 +402,10 @@ document.getElementById("form").addEventListener("submit", e=>{
     campo.placeholder = "Ouvindo... fale agora";
     clearInterval(timerFrase);
     estadoMascote("ouvindo", "Ouvindo... fale agora. Toque no microfone de novo para parar e enviar.");
+    // No Safari do iPhone o reconhecimento pode não encerrar sozinho:
+    // limite de 20s ouvindo e parada após 2,5s sem fala nova.
+    timerLimite = setTimeout(()=>{ try{ reconhecimento.stop(); }catch(e){} }, 20000);
+    agendarParada(8000);
   };
   reconhecimento.onresult = evento=>{
     let parcial = "";
@@ -400,6 +415,7 @@ document.getElementById("form").addEventListener("submit", e=>{
       else parcial += trecho;
     }
     campo.value = (textoFinal + parcial).trim();
+    if (campo.value) agendarParada(2500); // parou de falar: encerra e envia
   };
   reconhecimento.onerror = evento=>{
     deuErro = true;
