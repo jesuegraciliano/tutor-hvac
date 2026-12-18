@@ -13,15 +13,15 @@
   main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
   #colunaMensagens{min-width:0}
   @media (max-width:700px){main{grid-template-columns:130px 1fr;gap:10px}#bonequinho{width:110px;height:110px}}
-  #chat{display:flex;flex-direction:column;gap:12px;min-height:50vh}
+  #chat{display:flex;flex-direction:column;gap:12px;min-height:28vh}
   .msg{padding:12px 16px;border-radius:16px;max-width:92%;line-height:1.5;white-space:pre-wrap;transition:opacity .6s ease,transform .6s ease}
   .msg.sumindo{opacity:0;transform:translateY(-8px)}
   .aluno{align-self:flex-end;background:#dbe7f5}
   .avatar{align-self:flex-start;background:#fff;border:1px solid #e3ddcc}
   .fonte{display:block;margin-top:8px;font-size:.8rem;color:#6b7280}
-  form{display:flex;gap:8px;margin-top:16px}
-  textarea{flex:1;min-width:0;min-height:96px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
-  button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:0 22px;font-size:1rem;cursor:pointer}
+  form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+  textarea{flex: 1 1 100%;min-width:0;min-height:150px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
+  button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer}
   #microfone{background:#fff;color:var(--azul);border:1px solid var(--azul);
     border-radius:50%;width:52px;height:52px;flex:0 0 52px;padding:0;font-size:1.35rem;line-height:1}
   #microfone:hover{background:#eef2f8}
@@ -74,10 +74,10 @@
   </section>
   <div id="colunaMensagens">
   <div id="chat">
-    <div class="msg avatar">Olá! Eu sou o Tutor HVAC, uma inteligência artificial de estudo construída a partir do material do Prof. Jesué Graciliano da Silva. Pergunte sobre psicrometria, COP, câmaras frias, superaquecimento, inverter ou fluidos: eu explico o conceito, guio o cálculo e cito a fonte. Não faço atividade avaliativa por você — ajudo você a conseguir fazer sozinho.</div>
+    <div class="msg avatar">Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização: explico, guio o cálculo e cito a fonte.</div>
   </div>
   <form id="form">
-    <textarea id="pergunta" rows="3" placeholder="Escreva sua pergunta ou toque no microfone..." required></textarea>
+    <textarea id="pergunta" rows="5" placeholder="Escreva sua pergunta ou toque no microfone..." required></textarea>
     <button type="button" id="microfone" aria-label="Perguntar por voz pelo microfone"
             aria-pressed="false" title="Perguntar por voz">🎤</button>
     <button>Enviar</button>
