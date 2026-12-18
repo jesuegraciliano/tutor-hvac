@@ -39,8 +39,19 @@
   #pausarAudio:focus-visible,.pausar-resposta:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
   @media (max-width:560px){.controlesAudio{border-radius:22px}}
   form{display:flex;gap:8px;margin-top:16px}
-  input{flex:1;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
+  input{flex:1;min-width:0;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
   button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:0 22px;font-size:1rem;cursor:pointer}
+  #microfone{background:#fff;color:var(--azul);border:1px solid var(--azul);
+    border-radius:50%;width:52px;height:52px;flex:0 0 52px;padding:0;font-size:1.35rem;line-height:1}
+  #microfone:hover{background:#eef2f8}
+  #microfone.ouvindo-voz{background:#c0392b;color:#fff;border-color:#c0392b;
+    animation:pulsar-microfone 1s ease-in-out infinite}
+  #microfone:disabled{opacity:.4;cursor:not-allowed}
+  #microfone:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
+  @keyframes pulsar-microfone{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}
+    50%{box-shadow:0 0 0 10px rgba(192,57,43,0)}}
+  #avisoVoz{margin:8px 0 0;font-size:.88rem;color:#8a5a00}
+  @media (prefers-reduced-motion: reduce){#microfone.ouvindo-voz{animation:none}}
   .atalhos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
   .atalhos button{background:#fff;color:var(--azul);border:1px solid var(--azul);padding:8px 14px;border-radius:999px;font-size:.9rem}
   footer{text-align:center;font-size:.85rem;color:#6b7280;padding:20px}
@@ -101,9 +112,12 @@
     <button type="button" data-q="O split inverter está com SH alto e SC baixo. O que pode ser?">Diagnóstico inverter</button>
   </div>
   <form id="form">
-    <input id="pergunta" placeholder="Escreva sua pergunta..." autocomplete="off" required>
+    <input id="pergunta" placeholder="Escreva sua pergunta ou toque no microfone..." autocomplete="off" required>
+    <button type="button" id="microfone" aria-label="Perguntar por voz pelo microfone"
+            aria-pressed="false" title="Perguntar por voz">🎤</button>
     <button>Enviar</button>
   </form>
+  <p id="avisoVoz" role="status" aria-live="polite" hidden></p>
   </div>
 </main>
 <footer>
@@ -332,6 +346,95 @@ document.getElementById("form").addEventListener("submit", e=>{
   const q = campo.value.trim(); if(!q) return;
   campo.value=""; perguntar(q);
 });
+/* Pergunta por voz: Web Speech API do próprio navegador
+   (SpeechRecognition/webkitSpeechRecognition), gratuita, sem chave.
+   O texto reconhecido aparece no campo e, ao terminar de falar,
+   a pergunta segue pelo mesmo fluxo perguntar() do envio escrito. */
+(function(){
+  const campo = document.getElementById("pergunta");
+  const botaoMic = document.getElementById("microfone");
+  const aviso = document.getElementById("avisoVoz");
+  const placeholderPadrao = campo.placeholder;
+  const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!Reconhecimento){
+    botaoMic.disabled = true;
+    botaoMic.title = "Pergunta por voz não funciona neste navegador";
+    aviso.textContent = "Pergunta por voz não funciona neste navegador. Use o Chrome, o Edge ou o Safari atualizado — ou escreva a pergunta.";
+    aviso.hidden = false;
+    return;
+  }
+  const reconhecimento = new Reconhecimento();
+  reconhecimento.lang = "pt-BR";
+  reconhecimento.interimResults = true;
+  reconhecimento.continuous = false;
+  reconhecimento.maxAlternatives = 1;
+  let ouvindoVoz = false;
+  let textoFinal = "";
+  let deuErro = false;
+  function mostrarAviso(texto){
+    aviso.textContent = texto || "";
+    aviso.hidden = !texto;
+  }
+  function encerrarVisual(){
+    ouvindoVoz = false;
+    botaoMic.classList.remove("ouvindo-voz");
+    botaoMic.setAttribute("aria-pressed", "false");
+    botaoMic.setAttribute("aria-label", "Perguntar por voz pelo microfone");
+    campo.placeholder = placeholderPadrao;
+  }
+  botaoMic.addEventListener("click", ()=>{
+    if (ouvindoVoz){ reconhecimento.stop(); return; } // toque de novo: para e envia o que ouviu
+    textoFinal = ""; deuErro = false;
+    mostrarAviso("");
+    campo.value = "";
+    try{ reconhecimento.start(); }
+    catch(e){ mostrarAviso("Não consegui ligar o microfone agora. Tente de novo."); }
+  });
+  reconhecimento.onstart = ()=>{
+    ouvindoVoz = true;
+    pararFala(); // não ouve a própria voz da resposta
+    botaoMic.classList.add("ouvindo-voz");
+    botaoMic.setAttribute("aria-pressed", "true");
+    botaoMic.setAttribute("aria-label", "Parar de ouvir e enviar a pergunta");
+    campo.placeholder = "Ouvindo... fale agora";
+    clearInterval(timerFrase);
+    estadoMascote("ouvindo", "Ouvindo... fale agora. Toque no microfone de novo para parar e enviar.");
+  };
+  reconhecimento.onresult = evento=>{
+    let parcial = "";
+    for (let i = evento.resultIndex; i < evento.results.length; i++){
+      const trecho = evento.results[i][0].transcript;
+      if (evento.results[i].isFinal) textoFinal += trecho;
+      else parcial += trecho;
+    }
+    campo.value = (textoFinal + parcial).trim();
+  };
+  reconhecimento.onerror = evento=>{
+    deuErro = true;
+    const mensagens = {
+      "not-allowed": "Permita o microfone no navegador para perguntar por voz.",
+      "service-not-allowed": "Permita o microfone no navegador para perguntar por voz.",
+      "no-speech": "Não ouvi nada. Toque no microfone e fale pertinho do aparelho.",
+      "audio-capture": "Não encontrei um microfone neste aparelho. Escreva a pergunta.",
+      "network": "A voz precisa de internet e a conexão falhou. Confira a rede e tente de novo.",
+      "language-not-supported": "Este navegador não reconhece português por voz. Escreva a pergunta."
+    };
+    if (evento.error === "aborted") return; // parada manual, sem alarde
+    const texto = mensagens[evento.error] || "Não consegui ouvir agora. Tente de novo ou escreva a pergunta.";
+    mostrarAviso(texto);
+    dizer(texto);
+  };
+  reconhecimento.onend = ()=>{
+    encerrarVisual();
+    const q = (textoFinal || campo.value).trim();
+    if (!deuErro && q){
+      campo.value = "";
+      perguntar(q); // envio automático ao terminar de falar
+    } else if (!deuErro){
+      estadoMascote("", frases[fraseAtual]); rodarFrases();
+    }
+  };
+})();
 document.querySelectorAll(".atalhos button").forEach(b=>b.addEventListener("click",()=>perguntar(b.dataset.q)));
 // Botão de ouvir também na mensagem de boas-vindas:
 (function(){
