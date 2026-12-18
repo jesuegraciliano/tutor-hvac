@@ -338,10 +338,12 @@ document.getElementById("form").addEventListener("submit", e=>{
   const q = campo.value.trim(); if(!q) return;
   campo.value=""; perguntar(q);
 });
-/* Pergunta por voz: Web Speech API do próprio navegador
-   (SpeechRecognition/webkitSpeechRecognition), gratuita, sem chave.
-   O texto reconhecido aparece no campo e, ao terminar de falar,
-   a pergunta segue pelo mesmo fluxo perguntar() do envio escrito. */
+/* Pergunta por voz: Web Speech API do próprio navegador.
+   No Safari do iPhone o reconhecimento pode travar sem disparar
+   onresult/onend; por isso há parada forçada por temporizador,
+   envio direto sem depender do onend e recriação do objeto a
+   cada uso. O texto reconhecido aparece no campo e a pergunta
+   segue pelo mesmo fluxo perguntar() do envio escrito. */
 (function(){
   const campo = document.getElementById("pergunta");
   const botaoMic = document.getElementById("microfone");
@@ -355,23 +357,16 @@ document.getElementById("form").addEventListener("submit", e=>{
     aviso.hidden = false;
     return;
   }
-  const reconhecimento = new Reconhecimento();
-  reconhecimento.lang = "pt-BR";
-  reconhecimento.interimResults = true;
-  reconhecimento.continuous = false;
-  reconhecimento.maxAlternatives = 1;
+  let reconhecimento = null;
   let ouvindoVoz = false;
   let textoFinal = "";
   let deuErro = false;
+  let encerrado = true;
   let timerSilencio = null;
   let timerLimite = null;
   function limparTimersVoz(){
     clearTimeout(timerSilencio); clearTimeout(timerLimite);
     timerSilencio = null; timerLimite = null;
-  }
-  function agendarParada(ms){
-    clearTimeout(timerSilencio);
-    timerSilencio = setTimeout(()=>{ try{ reconhecimento.stop(); }catch(e){} }, ms);
   }
   function mostrarAviso(texto){
     aviso.textContent = texto || "";
@@ -385,63 +380,82 @@ document.getElementById("form").addEventListener("submit", e=>{
     botaoMic.setAttribute("aria-label", "Perguntar por voz pelo microfone");
     campo.placeholder = placeholderPadrao;
   }
-  botaoMic.addEventListener("click", ()=>{
-    if (ouvindoVoz){ reconhecimento.stop(); return; } // toque de novo: para e envia o que ouviu
-    textoFinal = ""; deuErro = false;
-    mostrarAviso("");
-    campo.value = "";
-    try{ reconhecimento.start(); }
-    catch(e){ mostrarAviso("Não consegui ligar o microfone agora. Tente de novo."); }
-  });
-  reconhecimento.onstart = ()=>{
-    ouvindoVoz = true;
-    pararFala(); // não ouve a própria voz da resposta
-    botaoMic.classList.add("ouvindo-voz");
-    botaoMic.setAttribute("aria-pressed", "true");
-    botaoMic.setAttribute("aria-label", "Parar de ouvir e enviar a pergunta");
-    campo.placeholder = "Ouvindo... fale agora";
-    clearInterval(timerFrase);
-    estadoMascote("ouvindo", "Ouvindo... fale agora. Toque no microfone de novo para parar e enviar.");
-    // No Safari do iPhone o reconhecimento pode não encerrar sozinho:
-    // limite de 20s ouvindo e parada após 2,5s sem fala nova.
-    timerLimite = setTimeout(()=>{ try{ reconhecimento.stop(); }catch(e){} }, 20000);
-    agendarParada(8000);
-  };
-  reconhecimento.onresult = evento=>{
-    let parcial = "";
-    for (let i = evento.resultIndex; i < evento.results.length; i++){
-      const trecho = evento.results[i][0].transcript;
-      if (evento.results[i].isFinal) textoFinal += trecho;
-      else parcial += trecho;
-    }
-    campo.value = (textoFinal + parcial).trim();
-    if (campo.value) agendarParada(2500); // parou de falar: encerra e envia
-  };
-  reconhecimento.onerror = evento=>{
-    deuErro = true;
-    const mensagens = {
-      "not-allowed": "Permita o microfone no navegador para perguntar por voz.",
-      "service-not-allowed": "Permita o microfone no navegador para perguntar por voz.",
-      "no-speech": "Não ouvi nada. Toque no microfone e fale pertinho do aparelho.",
-      "audio-capture": "Não encontrei um microfone neste aparelho. Escreva a pergunta.",
-      "network": "A voz precisa de internet e a conexão falhou. Confira a rede e tente de novo.",
-      "language-not-supported": "Este navegador não reconhece português por voz. Escreva a pergunta."
-    };
-    if (evento.error === "aborted") return; // parada manual, sem alarde
-    const texto = mensagens[evento.error] || "Não consegui ouvir agora. Tente de novo ou escreva a pergunta.";
-    mostrarAviso(texto);
-    dizer(texto);
-  };
-  reconhecimento.onend = ()=>{
+  function finalizar(enviar){
+    if (encerrado) return;
+    encerrado = true;
+    const rec = reconhecimento; reconhecimento = null;
+    if (rec){ try{ rec.abort(); }catch(e){} }
     encerrarVisual();
     const q = (textoFinal || campo.value).trim();
-    if (!deuErro && q){
+    if (enviar && !deuErro && q){
       campo.value = "";
-      perguntar(q); // envio automático ao terminar de falar
-    } else if (!deuErro){
+      perguntar(q);
+    } else if (!deuErro && !q){
       estadoMascote("", frases[fraseAtual]); rodarFrases();
     }
-  };
+  }
+  function agendarParada(ms){
+    clearTimeout(timerSilencio);
+    timerSilencio = setTimeout(()=>finalizar(true), ms);
+  }
+  function iniciar(){
+    textoFinal = ""; deuErro = false; encerrado = false;
+    mostrarAviso("");
+    campo.value = "";
+    reconhecimento = new Reconhecimento();
+    reconhecimento.lang = "pt-BR";
+    reconhecimento.interimResults = true;
+    reconhecimento.continuous = false;
+    reconhecimento.maxAlternatives = 1;
+    reconhecimento.onstart = ()=>{
+      ouvindoVoz = true;
+      pararFala();
+      botaoMic.classList.add("ouvindo-voz");
+      botaoMic.setAttribute("aria-pressed", "true");
+      botaoMic.setAttribute("aria-label", "Parar de ouvir e enviar a pergunta");
+      campo.placeholder = "Ouvindo... fale agora";
+      clearInterval(timerFrase);
+      estadoMascote("ouvindo", "Ouvindo... fale agora. Toque no microfone de novo para parar e enviar.");
+      timerLimite = setTimeout(()=>finalizar(true), 15000);
+      agendarParada(8000);
+    };
+    reconhecimento.onresult = evento=>{
+      let parcial = "";
+      for (let i = evento.resultIndex; i < evento.results.length; i++){
+        const trecho = evento.results[i][0].transcript;
+        if (evento.results[i].isFinal) textoFinal += trecho;
+        else parcial += trecho;
+      }
+      campo.value = (textoFinal + parcial).trim();
+      if (campo.value) agendarParada(2000);
+    };
+    reconhecimento.onerror = evento=>{
+      if (evento.error === "aborted") return;
+      deuErro = true;
+      const mensagens = {
+        "not-allowed": "Permita o microfone no navegador para perguntar por voz.",
+        "service-not-allowed": "Permita o microfone no navegador para perguntar por voz.",
+        "no-speech": "Não ouvi nada. Toque no microfone e fale pertinho do aparelho.",
+        "audio-capture": "Não encontrei um microfone neste aparelho. Escreva a pergunta.",
+        "network": "A voz precisa de internet e a conexão falhou. Confira a rede e tente de novo.",
+        "language-not-supported": "Este navegador não reconhece português por voz. Escreva a pergunta."
+      };
+      const texto = mensagens[evento.error] || "Não consegui ouvir agora. Tente de novo ou escreva a pergunta.";
+      mostrarAviso(texto);
+      dizer(texto);
+      finalizar(false);
+    };
+    reconhecimento.onend = ()=>finalizar(true);
+    try{ reconhecimento.start(); }
+    catch(e){
+      encerrado = true; reconhecimento = null;
+      mostrarAviso("Não consegui ligar o microfone agora. Tente de novo.");
+    }
+  }
+  botaoMic.addEventListener("click", ()=>{
+    if (ouvindoVoz || !encerrado){ finalizar(true); return; }
+    iniciar();
+  });
 })();
 // Botão de ouvir também na mensagem de boas-vindas:
 (function(){
