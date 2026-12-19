@@ -22,6 +22,12 @@
   .ouvir{display:inline-block;margin-top:10px;border-radius:999px;padding:7px 15px;
     font-size:.88rem;cursor:pointer;background:transparent;color:var(--azul);
     border:1px solid var(--dourado);font-weight:bold}
+  .ouvir.carregando{opacity:.75;cursor:wait}
+  .ouvir.carregando::before{content:"";display:inline-block;width:12px;height:12px;
+    margin-right:8px;vertical-align:-2px;border-radius:50%;
+    border:2px solid var(--dourado);border-top-color:transparent;
+    animation:girar .8s linear infinite}
+  @keyframes girar{to{transform:rotate(360deg)}}
   form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   textarea{flex:1 1 100%;min-width:0;min-height:150px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
   button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer}
@@ -173,7 +179,7 @@ async function falarResposta(texto, botao){
     await audio.play();
   }catch(e){}
   preparandoAudio = true;
-  if (botao) botao.textContent = "⏳ Preparando a voz...";
+  if (botao){ botao.textContent = "Carregando áudio..."; botao.classList.add("carregando"); botao.disabled = true; }
   estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
   const controleTempo = new AbortController();
   const limiteTempo = setTimeout(()=>controleTempo.abort(), 45000);
@@ -187,15 +193,15 @@ async function falarResposta(texto, botao){
     preparandoAudio = false;
     if (!r.ok || !dados.audioUrl) throw new Error(dados.erro || "sem audio");
     audioAtual = audio;
-    if (botao) botao.textContent = "🔊 Falando...";
+    if (botao){ botao.textContent = "🔊 Falando..."; botao.classList.remove("carregando"); botao.disabled = false; }
     estadoMascote("falando", "Falando a resposta...");
     const terminou = ()=>{
       audioAtual = null;
-      if (botao) botao.textContent = "🔊 OUVIR";
+      if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; }
       estadoMascote("", frases[fraseAtual]); rodarFrases();
     };
     audio.onended = terminou;
-    audio.onerror = ()=>{ audioAtual = null; if (botao) botao.textContent = "🔊 OUVIR"; falarNavegador(texto); };
+    audio.onerror = ()=>{ audioAtual = null; if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; } falarNavegador(texto); };
     clearTimeout(limiteTempo);
     audio.src = dados.audioUrl;
     await audio.play();
@@ -204,7 +210,7 @@ async function falarResposta(texto, botao){
     if (meuId !== idFala) return;
     preparandoAudio = false;
     audioAtual = null;
-    if (botao) botao.textContent = "🔊 OUVIR";
+    if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; }
     falarNavegador(texto);
   }
 }
