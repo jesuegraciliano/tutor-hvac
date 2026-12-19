@@ -13,32 +13,45 @@
   main{max-width:1100px;margin:0 auto;padding:16px;display:grid;grid-template-columns:230px 1fr;gap:20px;align-items:start}
   #colunaMensagens{min-width:0}
   @media (max-width:700px){main{grid-template-columns:130px 1fr;gap:10px}#bonequinho{width:110px;height:110px}}
-  #chat{display:flex;flex-direction:column;gap:12px;min-height:28vh}
+  #chat{display:flex;flex-direction:column;gap:12px;min-height:50vh}
   .msg{padding:12px 16px;border-radius:16px;max-width:92%;line-height:1.5;white-space:pre-wrap;transition:opacity .6s ease,transform .6s ease}
   .msg.sumindo{opacity:0;transform:translateY(-8px)}
   .aluno{align-self:flex-end;background:#dbe7f5}
   .avatar{align-self:flex-start;background:#fff;border:1px solid #e3ddcc}
   .fonte{display:block;margin-top:8px;font-size:.8rem;color:#6b7280}
-  .ouvir{display:inline-block;margin-top:10px;border-radius:999px;padding:7px 15px;
-    font-size:.88rem;cursor:pointer;background:transparent;color:var(--azul);
-    border:1px solid var(--dourado);font-weight:bold}
-  .ouvir.carregando{opacity:.75;cursor:wait}
-  .ouvir.carregando::before{content:"";display:inline-block;width:12px;height:12px;
-    margin-right:8px;vertical-align:-2px;border-radius:50%;
-    border:2px solid var(--dourado);border-top-color:transparent;
-    animation:girar .8s linear infinite}
-  @keyframes girar{to{transform:rotate(360deg)}}
-  form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
-  textarea{flex:1 1 100%;min-width:0;min-height:150px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
-  button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer}
+  .ouvir,.pausar-resposta{display:inline-block;margin-top:10px;border-radius:999px;
+    padding:7px 15px;font-size:.88rem;cursor:pointer}
+  .ouvir{background:#fff;color:var(--azul);border:1px solid var(--azul)}
+  .ouvir:hover{background:#eef2f8}
+  .pausar-resposta{background:var(--azul);color:#fff;border:2px solid var(--dourado);
+    font-weight:bold;margin-left:8px;box-shadow:0 3px 10px rgba(18,38,74,.22)}
+  #audioToggle{background:#fff;color:var(--azul);border:1px solid var(--azul);
+    border-radius:999px;padding:7px 16px;font-size:.9rem;cursor:pointer}
+  #audioToggle[aria-pressed="false"]{opacity:.55}
+  /* Controles sempre visíveis: acompanham a rolagem da conversa. */
+  .controlesAudio{position:sticky;top:8px;z-index:20;display:flex;gap:8px;flex-wrap:wrap;
+    justify-content:center;background:rgba(247,244,236,.97);border:1px solid #e3ddcc;
+    border-radius:999px;padding:8px;box-shadow:0 6px 18px rgba(18,38,74,.16)}
+  #pausarAudio{background:var(--azul);color:#fff;border:2px solid var(--dourado);
+    border-radius:999px;padding:10px 22px;font-size:1rem;font-weight:bold;cursor:pointer;
+    opacity:1;box-shadow:0 4px 12px rgba(18,38,74,.28)}
+  #pausarAudio:hover,.pausar-resposta:hover{filter:brightness(1.18)}
+  #pausarAudio:focus-visible,.pausar-resposta:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
+  @media (max-width:560px){.controlesAudio{border-radius:22px}}
+  form{display:flex;gap:8px;margin-top:16px}
+  input{flex:1;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
+  button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:0 22px;font-size:1rem;cursor:pointer}
+  .atalhos{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+  .atalhos button{background:#fff;color:var(--azul);border:1px solid var(--azul);padding:8px 14px;border-radius:999px;font-size:.9rem}
   footer{text-align:center;font-size:.85rem;color:#6b7280;padding:20px}
   footer a{color:var(--azul)}
 
   /* Bonequinho animado */
   #palco{position:sticky;top:16px;display:flex;flex-direction:column;align-items:center;gap:6px;padding:18px 0 6px}
   #bonequinho{position:relative;width:150px;height:150px;animation:flutuar 3.2s ease-in-out infinite;cursor:pointer}
-  #bonequinho img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;
+  #bonequinho img,#bonequinho video{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:50%;
     border:4px solid var(--dourado);box-shadow:0 10px 24px rgba(18,38,74,.25);background:#fff}
+  #bonequinho.falando{animation:pensar .8s ease-in-out infinite}
   #bonequinho::after{content:"";position:absolute;left:18%;right:18%;bottom:-14px;height:12px;border-radius:50%;
     background:rgba(18,38,74,.18);animation:sombra 3.2s ease-in-out infinite}
   @keyframes flutuar{0%,100%{transform:translateY(0) rotate(-1.2deg)}50%{transform:translateY(-12px) rotate(1.2deg)}}
@@ -49,8 +62,10 @@
   @keyframes pensar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.04)}}
   #bonequinho.feliz{animation:pular .55s ease-in-out 3}
   @keyframes pular{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-2deg)}70%{transform:translateY(-4px) rotate(2deg)}}
+  #fala{background:#fff;border:1px solid #e3ddcc;border-radius:16px;padding:8px 16px;font-size:.95rem;
+    max-width:90%;text-align:center;transition:opacity .3s}
   @media (prefers-reduced-motion: reduce){
-    #bonequinho,#bonequinho::after,#bonequinho.ouvindo,#bonequinho.pensando,#bonequinho.feliz{animation:none}
+    #bonequinho,#bonequinho::after,#bonequinho.ouvindo,#bonequinho.pensando,#bonequinho.feliz,#bonequinho.falando{animation:none}
   }
 </style>
 </head>
@@ -62,18 +77,31 @@
 </header>
 <main>
   <section id="palco" aria-label="Mascote do Tutor HVAC">
-    <div id="bonequinho" title="Mascote do Tutor HVAC">
-      <img src="assets/mascote.jpg" alt="Bonequinho do Prof. Jesué, mascote do Tutor HVAC">
+    <div id="bonequinho" title="Clique para ele falar">
+      <!-- Um único vídeo do bonequinho para todas as perguntas: roda em
+           loop (mudo) enquanto a resposta em áudio toca. -->
+      <video id="videoBonequinho" src="assets/bonequinho-falando.mp4"
+             poster="assets/mascote.jpg" muted loop playsinline preload="metadata"
+             aria-label="Bonequinho do Prof. Jesué, mascote do Tutor HVAC, em vídeo"></video>
+    </div>
+    <p id="fala">Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.</p>
+    <div class="controlesAudio">
+      <button type="button" id="pausarAudio" aria-label="Pausar ou retomar o áudio da resposta">⏸ Pausar áudio</button>
     </div>
   </section>
   <div id="colunaMensagens">
   <div id="chat">
-    <div class="msg avatar">Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização: explico e guio o cálculo.</div>
+    <div class="msg avatar">Olá! Eu sou o Tutor HVAC, uma inteligência artificial de estudo construída a partir do material do Prof. Jesué Graciliano da Silva. Pergunte sobre psicrometria, COP, câmaras frias, superaquecimento, inverter ou fluidos: eu explico o conceito, guio o cálculo e cito a fonte. Não faço atividade avaliativa por você — ajudo você a conseguir fazer sozinho.</div>
+  </div>
+  <div class="atalhos">
+    <button type="button" data-q="Por que a temperatura de bulbo úmido é menor que a de bulbo seco?">Bulbo úmido × bulbo seco</button>
+    <button type="button" data-q="Como calculo o superaquecimento e o sub-resfriamento?">Calcular SH e SC</button>
+    <button type="button" data-q="Quais são as parcelas da carga térmica de uma câmara fria?">Carga térmica de câmara fria</button>
+    <button type="button" data-q="O split inverter está com SH alto e SC baixo. O que pode ser?">Diagnóstico inverter</button>
   </div>
   <form id="form">
-    <textarea id="pergunta" rows="5" placeholder="Escreva sua pergunta..." required></textarea>
+    <input id="pergunta" placeholder="Escreva sua pergunta..." autocomplete="off" required>
     <button>Enviar</button>
-    <button type="button" id="limpar" hidden>Limpar e reiniciar</button>
   </form>
   </div>
 </main>
@@ -90,161 +118,189 @@ function bolha(texto, classe, fonte){
   d.className = "msg " + classe;
   d.textContent = texto;
   if (fonte){ const s=document.createElement("span"); s.className="fonte"; s.textContent=fonte; d.appendChild(s); }
-  if (classe === "avatar" && texto !== "Pensando...") adicionarBotaoOuvir(d, texto);
+  if (classe === "avatar") adicionarBotoesAudio(d, texto);
   chat.appendChild(d); d.scrollIntoView({behavior:"smooth"});
   return d;
 }
 
 const bonequinho = document.getElementById("bonequinho");
+const fala = document.getElementById("fala");
 const frases = [
   "Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.",
-  "Sabia que respondo a partir do livro e das apostilas do professor?",
+  "Sabia que respondo a partir do livro e das apostilas do professor, citando a fonte?",
   "Experimente: \u201cComo calculo o superaquecimento?\u201d",
   "Não faço a atividade avaliativa por você: guio o método e devolvo uma pergunta."
 ];
 let fraseAtual = 0, timerFrase = null;
-function dizer(texto){ /* balão de fala removido a pedido do professor */ }
+function dizer(texto){ fala.style.opacity = 0;
+  setTimeout(()=>{ fala.textContent = texto; fala.style.opacity = 1; }, 180); }
 function rodarFrases(){ clearInterval(timerFrase);
   timerFrase = setInterval(()=>{ fraseAtual = (fraseAtual+1) % frases.length; dizer(frases[fraseAtual]); }, 7000); }
 rodarFrases();
 bonequinho.addEventListener("click", ()=>{
+  if (audioAtual || ("speechSynthesis" in window && speechSynthesis.speaking)){
+    pararFala(); estadoMascote("", frases[fraseAtual]); rodarFrases(); return;
+  }
   bonequinho.classList.remove("feliz"); void bonequinho.offsetWidth;
   bonequinho.classList.add("feliz");
   fraseAtual = (fraseAtual+1) % frases.length; dizer(frases[fraseAtual]); rodarFrases();
 });
 function estadoMascote(estado, texto){
-  bonequinho.classList.remove("ouvindo","pensando","feliz");
+  bonequinho.classList.remove("ouvindo","pensando","feliz","falando");
   if (estado) bonequinho.classList.add(estado);
   if (texto) dizer(texto);
 }
 
-/* Resposta em áudio: voz clonada do professor, pedida ao Worker
+/* Resposta em áudio: voz masculina do Runware, pedida ao Worker
    (POST /audio; a chave fica como segredo no Worker, nunca na página).
-   Só toca ao clicar em OUVIR. Se falhar, cai para a voz do navegador. */
-let audioAtual = null;
-let elementoAudio = null; // um único <audio> reutilizado: o iPhone só libera som no elemento tocado pelo usuário
-let preparandoAudio = false;
-let idFala = 0;
-function obterAudio(){
-  if (!elementoAudio){
-    elementoAudio = new Audio();
-    elementoAudio.setAttribute("playsinline", "");
-    elementoAudio.preload = "auto";
+   Se o áudio falhar, cai para a voz do navegador (speechSynthesis).
+   O vídeo único do bonequinho roda em loop, mudo, enquanto a fala toca. */
+const videoBonequinho = document.getElementById("videoBonequinho");
+const audioToggle = null;
+const pausarAudio = document.getElementById("pausarAudio");
+let audioPausado = false;
+let audioLigado = false; // áudio só começa ao clicar em OUVIR
+let falasPendentes = 0;
+let audioAtual = null; // <audio> do Runware tocando agora
+let preparandoAudio = false; // buscando a voz no Worker
+let idFala = 0; // invalida áudio em preparo quando pausado/parado
+function atualizarBotaoAudio(){}
+function atualizarBotaoPausar(){
+  // Nunca desabilitado nem apagado: o botão precisa ser visto sempre,
+  // mesmo sem áudio tocando (antes ficava a 45% de opacidade).
+  const rotulo = audioPausado ? "▶ Retomar áudio" : "⏸ Pausar áudio";
+  pausarAudio.disabled = false;
+  pausarAudio.textContent = rotulo;
+  document.querySelectorAll(".pausar-resposta").forEach(b=>{
+    b.disabled = false; b.textContent = rotulo;
+  });
+}
+function adicionarBotoesAudio(destino, texto){
+  const ouvir = document.createElement("button");
+  ouvir.type = "button"; ouvir.className = "ouvir"; ouvir.textContent = "🔊 OUVIR";
+  ouvir.addEventListener("click", ()=>falarResposta(texto));
+  const pausar = document.createElement("button");
+  pausar.type = "button"; pausar.className = "pausar-resposta";
+  pausar.setAttribute("aria-label", "Pausar ou retomar o áudio da resposta");
+  pausar.addEventListener("click", alternarPausaAudio);
+  destino.appendChild(document.createElement("br"));
+  destino.appendChild(ouvir); destino.appendChild(pausar);
+  atualizarBotaoPausar();
+}
+function alternarPausaAudio(){
+  if (preparandoAudio){
+    pararFala();
+    estadoMascote("", "Áudio cancelado antes de começar. Toque em OUVIR para tentar de novo.");
+    rodarFrases(); return;
   }
-  return elementoAudio;
+  if (falasPendentes <= 0){
+    clearInterval(timerFrase);
+    dizer("Nenhum áudio tocando agora. Faça uma pergunta ou toque em OUVIR.");
+    rodarFrases(); return;
+  }
+  if (audioPausado){
+    if (audioAtual) audioAtual.play().catch(()=>{});
+    else if ("speechSynthesis" in window) speechSynthesis.resume();
+    audioPausado = false;
+    comecarVideo();
+    dizer("Falando a resposta... clique no bonequinho para parar.");
+  } else {
+    if (audioAtual) audioAtual.pause();
+    else if ("speechSynthesis" in window) speechSynthesis.pause();
+    audioPausado = true;
+    pararVideo();
+    dizer("Áudio pausado. Toque em Retomar áudio para continuar.");
+  }
+  atualizarBotaoPausar();
 }
-function pararFala(){
-  idFala++; preparandoAudio = false;
-  if (audioAtual){ audioAtual.pause(); audioAtual.removeAttribute("src"); audioAtual = null; }
-  if ("speechSynthesis" in window) speechSynthesis.cancel();
-  bonequinho.classList.remove("falando");
-}
-function limparParaFala(texto){
-  return texto.replace(/https?:\/\/\S+/g, "link")
-              .replace(/[*_#>`]/g, "")
-              .replace(/\s+/g, " ").trim();
-}
+pausarAudio.addEventListener("click", alternarPausaAudio);
+atualizarBotaoAudio();
+atualizarBotaoPausar();
+
 function vozPtBr(){
   const vozes = speechSynthesis.getVoices();
   return vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt-br"))
       || vozes.find(v=>v.lang && v.lang.toLowerCase().startsWith("pt")) || null;
 }
 if ("speechSynthesis" in window) speechSynthesis.onvoiceschanged = vozPtBr;
+function limparParaFala(texto){
+  return texto.replace(/https?:\/\/\S+/g, "link")
+              .replace(/[*_#>`]/g, "")
+              .replace(/\s+/g, " ").trim();
+}
+function comecarVideo(){ videoBonequinho.play().catch(()=>{}); }
+function pararVideo(){ videoBonequinho.pause(); }
+function pararFala(){
+  idFala++; preparandoAudio = false;
+  if (audioAtual){ audioAtual.pause(); audioAtual.removeAttribute("src"); audioAtual = null; }
+  if ("speechSynthesis" in window) speechSynthesis.cancel();
+  falasPendentes = 0; audioPausado = false; pararVideo();
+  bonequinho.classList.remove("falando");
+  atualizarBotaoPausar();
+}
 function falarNavegador(texto){
   if (!("speechSynthesis" in window)) return;
   pararFala();
+  // Frases curtas em fila: evita o corte de fala longa de alguns navegadores.
   const frasesFala = limparParaFala(texto).match(/[^.!?…]+[.!?…]*/g) || [];
   if (!frasesFala.length) return;
-  estadoMascote("falando", "Falando a resposta...");
-  let restantes = frasesFala.length;
+  falasPendentes = frasesFala.length;
+  audioPausado = false; atualizarBotaoPausar();
+  estadoMascote("falando", "Falando a resposta... clique no bonequinho para parar.");
+  comecarVideo();
   frasesFala.forEach(frase=>{
     const u = new SpeechSynthesisUtterance(frase.trim());
     u.lang = "pt-BR"; u.rate = 1;
     const voz = vozPtBr(); if (voz) u.voice = voz;
     const terminou = ()=>{
-      if (--restantes <= 0){ estadoMascote("", frases[fraseAtual]); rodarFrases(); }
+      if (--falasPendentes <= 0){
+        audioPausado = false; atualizarBotaoPausar();
+        pararVideo();
+        estadoMascote("", frases[fraseAtual]); rodarFrases();
+      }
     };
     u.onend = terminou; u.onerror = terminou;
     speechSynthesis.speak(u);
   });
 }
-async function falarResposta(texto, botao){
+async function falarResposta(texto){
   pararFala();
   const meuId = idFala;
-  // Destrava o áudio dentro do toque (exigência do Safari/iPhone):
-  const audio = obterAudio();
-  audio.onended = null; audio.onerror = null;
-  try{
-    audio.muted = true;
-    audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
-    await audio.play();
-    audio.pause();
-    audio.muted = false;
-    audio.volume = 1;
-  }catch(e){ audio.muted = false; }
-  preparandoAudio = true;
-  if (botao){ botao.textContent = "Carregando áudio..."; botao.classList.add("carregando"); botao.disabled = true; }
-  estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
-  const controleTempo = new AbortController();
-  const limiteTempo = setTimeout(()=>controleTempo.abort(), 45000);
+  preparandoAudio = true; atualizarBotaoPausar();
+  estadoMascote("falando", "Preparando a voz... toque em Pausar áudio para cancelar.");
   try{
     const r = await fetch(WORKER_URL + "/audio", {method:"POST",
       headers:{"Content-Type":"application/json"},
-      signal: controleTempo.signal,
       body: JSON.stringify({texto: limparParaFala(texto)})});
     const dados = await r.json();
-    if (meuId !== idFala) return;
+    if (meuId !== idFala) return; // pausado/parado enquanto preparava
     preparandoAudio = false;
     if (!r.ok || !dados.audioUrl) throw new Error(dados.erro || "sem audio");
-    audioAtual = audio;
-    if (botao){ botao.textContent = "🔊 Falando..."; botao.classList.remove("carregando"); botao.disabled = false; }
-    estadoMascote("falando", "Falando a resposta...");
+    audioAtual = new Audio(dados.audioUrl);
+    falasPendentes = 1; audioPausado = false; atualizarBotaoPausar();
+    estadoMascote("falando", "Falando a resposta... clique no bonequinho para parar.");
+    comecarVideo();
     const terminou = ()=>{
-      audioAtual = null;
-      if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; }
+      audioAtual = null; falasPendentes = 0; audioPausado = false;
+      atualizarBotaoPausar(); pararVideo();
       estadoMascote("", frases[fraseAtual]); rodarFrases();
     };
-    audio.onended = terminou;
-    audio.onerror = ()=>{ audioAtual = null; if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; } falarNavegador(texto); };
-    clearTimeout(limiteTempo);
-    audio.muted = false;
-    audio.volume = 1;
-    audio.src = dados.audioUrl;
-    audio.load();
-    await audio.play();
+    audioAtual.onended = terminou;
+    audioAtual.onerror = ()=>{ audioAtual = null; falarNavegador(texto); };
+    await audioAtual.play();
   }catch(e){
-    clearTimeout(limiteTempo);
     if (meuId !== idFala) return;
     preparandoAudio = false;
     audioAtual = null;
-    if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; }
-    falarNavegador(texto);
+    falarNavegador(texto); // reserva: voz do navegador
   }
-}
-function adicionarBotaoOuvir(destino, texto){
-  const ouvir = document.createElement("button");
-  ouvir.type = "button"; ouvir.className = "ouvir"; ouvir.textContent = "🔊 OUVIR";
-  ouvir.addEventListener("click", ()=>falarResposta(texto, ouvir));
-  destino.appendChild(document.createElement("br"));
-  destino.appendChild(ouvir);
 }
 document.getElementById("pergunta").addEventListener("input", e=>{
   if (e.target.value.trim()){ estadoMascote("ouvindo", "Estou ouvindo... pode perguntar."); clearInterval(timerFrase); }
   else { estadoMascote("", frases[fraseAtual]); rodarFrases(); }
 });
-const boasVindas = "Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização: explico e guio o cálculo.";
-document.getElementById("limpar").addEventListener("click", ()=>{
-  pararFala();
-  historico.length = 0;
-  chat.innerHTML = "";
-  document.getElementById("pergunta").value = "";
-  document.getElementById("limpar").hidden = true;
-  bolha(boasVindas, "avatar");
-  estadoMascote("", frases[fraseAtual]); rodarFrases();
-});
 async function perguntar(q){
   pararFala();
-  document.getElementById("limpar").hidden = false;
   // Mensagens antigas somem quando uma nova pergunta é feita:
   const antigas = [...chat.querySelectorAll(".msg")];
   antigas.forEach(m=>m.classList.add("sumindo"));
@@ -259,8 +315,8 @@ async function perguntar(q){
     const dados = await r.json();
     espera.remove();
     if (!r.ok) throw new Error(dados.erro || "erro");
-    bolha(dados.resposta, "avatar");
-    estadoMascote("feliz", "Pronto! Resposta no material do professor.");
+    bolha(dados.resposta, "avatar", dados.fontes && dados.fontes.length ? "Fonte: " + dados.fontes.join("; ") : "");
+    estadoMascote("feliz", "Pronto! Se quiser ouvir, toque em OUVIR.");
     setTimeout(()=>{ estadoMascote("", frases[fraseAtual]); rodarFrases(); }, 2600);
     historico.push({role:"user",content:q},{role:"assistant",content:dados.resposta});
   }catch(e){
@@ -274,6 +330,14 @@ document.getElementById("form").addEventListener("submit", e=>{
   const q = campo.value.trim(); if(!q) return;
   campo.value=""; perguntar(q);
 });
+document.querySelectorAll(".atalhos button").forEach(b=>b.addEventListener("click",()=>perguntar(b.dataset.q)));
+// Botão de ouvir também na mensagem de boas-vindas:
+(function(){
+  const boasVindas = document.querySelector("#chat .msg.avatar");
+  if (boasVindas){
+    adicionarBotoesAudio(boasVindas, boasVindas.textContent);
+  }
+})();
 </script>
 </body>
 </html>
