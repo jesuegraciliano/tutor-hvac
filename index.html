@@ -84,20 +84,13 @@
              poster="assets/mascote.jpg" muted loop playsinline preload="metadata"
              aria-label="Bonequinho do Prof. Jesué, mascote do Tutor HVAC, em vídeo"></video>
     </div>
-    <p id="fala">Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.</p>
     <div class="controlesAudio">
       <button type="button" id="pausarAudio" aria-label="Pausar ou retomar o áudio da resposta">⏸ Pausar áudio</button>
     </div>
   </section>
   <div id="colunaMensagens">
   <div id="chat">
-    <div class="msg avatar">Olá! Eu sou o Tutor HVAC, uma inteligência artificial de estudo construída a partir do material do Prof. Jesué Graciliano da Silva. Pergunte sobre psicrometria, COP, câmaras frias, superaquecimento, inverter ou fluidos: eu explico o conceito, guio o cálculo e cito a fonte. Não faço atividade avaliativa por você — ajudo você a conseguir fazer sozinho.</div>
-  </div>
-  <div class="atalhos">
-    <button type="button" data-q="Por que a temperatura de bulbo úmido é menor que a de bulbo seco?">Bulbo úmido × bulbo seco</button>
-    <button type="button" data-q="Como calculo o superaquecimento e o sub-resfriamento?">Calcular SH e SC</button>
-    <button type="button" data-q="Quais são as parcelas da carga térmica de uma câmara fria?">Carga térmica de câmara fria</button>
-    <button type="button" data-q="O split inverter está com SH alto e SC baixo. O que pode ser?">Diagnóstico inverter</button>
+    <div class="msg avatar">Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização.</div>
   </div>
   <form id="form">
     <input id="pergunta" placeholder="Escreva sua pergunta..." autocomplete="off" required>
@@ -124,7 +117,7 @@ function bolha(texto, classe, fonte){
 }
 
 const bonequinho = document.getElementById("bonequinho");
-const fala = document.getElementById("fala");
+const fala = document.getElementById("fala") || {style:{},textContent:""};
 const frases = [
   "Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.",
   "Sabia que respondo a partir do livro e das apostilas do professor, citando a fonte?",
