@@ -25,17 +25,6 @@
   form{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
   textarea{flex:1 1 100%;min-width:0;min-height:150px;resize:vertical;font-family:inherit;line-height:1.4;padding:14px;border-radius:12px;border:1px solid #cbd5e1;font-size:1rem}
   button{background:var(--azul);color:#fff;border:0;border-radius:12px;padding:14px 22px;font-size:1rem;cursor:pointer}
-  #microfone{background:#fff;color:var(--azul);border:1px solid var(--azul);
-    border-radius:50%;width:52px;height:52px;flex:0 0 52px;padding:0;font-size:1.35rem;line-height:1}
-  #microfone:hover{background:#eef2f8}
-  #microfone.ouvindo-voz{background:#c0392b;color:#fff;border-color:#c0392b;
-    animation:pulsar-microfone 1s ease-in-out infinite}
-  #microfone:disabled{opacity:.4;cursor:not-allowed}
-  #microfone:focus-visible{outline:3px solid var(--dourado);outline-offset:2px}
-  @keyframes pulsar-microfone{0%,100%{box-shadow:0 0 0 0 rgba(192,57,43,.45)}
-    50%{box-shadow:0 0 0 10px rgba(192,57,43,0)}}
-  #avisoVoz{margin:8px 0 0;font-size:.88rem;color:#8a5a00}
-  @media (prefers-reduced-motion: reduce){#microfone.ouvindo-voz{animation:none}}
   footer{text-align:center;font-size:.85rem;color:#6b7280;padding:20px}
   footer a{color:var(--azul)}
 
@@ -54,8 +43,6 @@
   @keyframes pensar{0%,100%{transform:translateY(0) scale(1)}50%{transform:translateY(-7px) scale(1.04)}}
   #bonequinho.feliz{animation:pular .55s ease-in-out 3}
   @keyframes pular{0%,100%{transform:translateY(0)}40%{transform:translateY(-22px) rotate(-2deg)}70%{transform:translateY(-4px) rotate(2deg)}}
-  #fala{background:#fff;border:1px solid #e3ddcc;border-radius:16px;padding:8px 16px;font-size:.95rem;
-    max-width:90%;text-align:center;transition:opacity .3s}
   @media (prefers-reduced-motion: reduce){
     #bonequinho,#bonequinho::after,#bonequinho.ouvindo,#bonequinho.pensando,#bonequinho.feliz{animation:none}
   }
@@ -73,20 +60,16 @@
     <div id="bonequinho" title="Mascote do Tutor HVAC">
       <img src="assets/mascote.jpg" alt="Bonequinho do Prof. Jesué, mascote do Tutor HVAC">
     </div>
-    <p id="fala">Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.</p>
   </section>
   <div id="colunaMensagens">
   <div id="chat">
     <div class="msg avatar">Olá! Sou o Tutor HVAC. Pergunte de refrigeração e climatização: explico, guio o cálculo e cito a fonte.</div>
   </div>
   <form id="form">
-    <textarea id="pergunta" rows="5" placeholder="Escreva sua pergunta ou toque no microfone..." required></textarea>
-    <button type="button" id="microfone" aria-label="Perguntar por voz pelo microfone"
-            aria-pressed="false" title="Perguntar por voz">🎤</button>
+    <textarea id="pergunta" rows="5" placeholder="Escreva sua pergunta..." required></textarea>
     <button>Enviar</button>
     <button type="button" id="limpar" hidden>Limpar e reiniciar</button>
   </form>
-  <p id="avisoVoz" role="status" aria-live="polite" hidden></p>
   </div>
 </main>
 <footer>
@@ -109,7 +92,6 @@ function bolha(texto, classe, fonte){
 }
 
 const bonequinho = document.getElementById("bonequinho");
-const fala = document.getElementById("fala");
 const frases = [
   "Oi! Pergunte de refrigeração e climatização que eu respondo com o material do professor.",
   "Sabia que respondo a partir do livro e das apostilas do professor, citando a fonte?",
@@ -117,8 +99,7 @@ const frases = [
   "Não faço a atividade avaliativa por você: guio o método e devolvo uma pergunta."
 ];
 let fraseAtual = 0, timerFrase = null;
-function dizer(texto){ fala.style.opacity = 0;
-  setTimeout(()=>{ fala.textContent = texto; fala.style.opacity = 1; }, 180); }
+function dizer(texto){ /* balão de fala removido a pedido do professor */ }
 function rodarFrases(){ clearInterval(timerFrase);
   timerFrase = setInterval(()=>{ fraseAtual = (fraseAtual+1) % frases.length; dizer(frases[fraseAtual]); }, 7000); }
 rodarFrases();
@@ -239,7 +220,6 @@ document.getElementById("limpar").addEventListener("click", ()=>{
   document.getElementById("pergunta").value = "";
   document.getElementById("limpar").hidden = true;
   bolha(boasVindas, "avatar");
-  if (window.reiniciarMicrofone) window.reiniciarMicrofone();
   estadoMascote("", frases[fraseAtual]); rodarFrases();
 });
 async function perguntar(q){
@@ -274,137 +254,6 @@ document.getElementById("form").addEventListener("submit", e=>{
   const q = campo.value.trim(); if(!q) return;
   campo.value=""; perguntar(q);
 });
-/* Pergunta por voz: Web Speech API do próprio navegador.
-   No Safari do iPhone o reconhecimento pode travar sem disparar
-   onresult/onend; por isso há parada forçada por temporizador,
-   envio direto sem depender do onend e recriação do objeto a
-   cada uso. O texto reconhecido aparece no campo e a pergunta
-   segue pelo mesmo fluxo perguntar() do envio escrito. */
-(function(){
-  const campo = document.getElementById("pergunta");
-  const botaoMic = document.getElementById("microfone");
-  const aviso = document.getElementById("avisoVoz");
-  const placeholderPadrao = campo.placeholder;
-  const Reconhecimento = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!Reconhecimento){
-    botaoMic.disabled = true;
-    botaoMic.title = "Pergunta por voz não funciona neste navegador";
-    aviso.textContent = "Pergunta por voz não funciona neste navegador. Use o Chrome, o Edge ou o Safari atualizado — ou escreva a pergunta.";
-    aviso.hidden = false;
-    return;
-  }
-  let reconhecimento = null;
-  let ouvindoVoz = false;
-  let textoFinal = "";
-  let deuErro = false;
-  let encerrado = true;
-  let timerSilencio = null;
-  let timerLimite = null;
-  function limparTimersVoz(){
-    clearTimeout(timerSilencio); clearTimeout(timerLimite);
-    timerSilencio = null; timerLimite = null;
-  }
-  function mostrarAviso(texto){
-    aviso.textContent = texto || "";
-    aviso.hidden = !texto;
-  }
-  function encerrarVisual(){
-    ouvindoVoz = false;
-    limparTimersVoz();
-    botaoMic.classList.remove("ouvindo-voz");
-    botaoMic.setAttribute("aria-pressed", "false");
-    botaoMic.setAttribute("aria-label", "Perguntar por voz pelo microfone");
-    campo.placeholder = placeholderPadrao;
-  }
-  function finalizar(enviar){
-    if (encerrado) return;
-    encerrado = true;
-    const rec = reconhecimento; reconhecimento = null;
-    if (rec){ try{ rec.abort(); }catch(e){} }
-    encerrarVisual();
-    const q = (textoFinal || campo.value).trim();
-    if (enviar && !deuErro && q){
-      campo.value = "";
-      perguntar(q);
-    } else if (!deuErro && !q){
-      estadoMascote("", frases[fraseAtual]); rodarFrases();
-    }
-  }
-  function agendarParada(ms){
-    clearTimeout(timerSilencio);
-    timerSilencio = setTimeout(()=>finalizar(true), ms);
-  }
-  function iniciar(){
-    textoFinal = ""; deuErro = false; encerrado = false;
-    mostrarAviso("");
-    campo.value = "";
-    reconhecimento = new Reconhecimento();
-    reconhecimento.lang = "pt-BR";
-    reconhecimento.interimResults = true;
-    reconhecimento.continuous = false;
-    reconhecimento.maxAlternatives = 1;
-    reconhecimento.onstart = ()=>{
-      ouvindoVoz = true;
-      botaoMic.classList.add("ouvindo-voz");
-      botaoMic.setAttribute("aria-pressed", "true");
-      botaoMic.setAttribute("aria-label", "Parar de ouvir e enviar a pergunta");
-      campo.placeholder = "Ouvindo... fale agora";
-      clearInterval(timerFrase);
-      estadoMascote("ouvindo", "Ouvindo... fale agora. Toque no microfone de novo para parar e enviar.");
-      timerLimite = setTimeout(()=>finalizar(true), 15000);
-      agendarParada(8000);
-    };
-    reconhecimento.onresult = evento=>{
-      let parcial = "";
-      for (let i = evento.resultIndex; i < evento.results.length; i++){
-        const trecho = evento.results[i][0].transcript;
-        if (evento.results[i].isFinal) textoFinal += trecho;
-        else parcial += trecho;
-      }
-      campo.value = (textoFinal + parcial).trim();
-      if (campo.value) agendarParada(2000);
-    };
-    reconhecimento.onerror = evento=>{
-      if (evento.error === "aborted") return;
-      deuErro = true;
-      const mensagens = {
-        "not-allowed": "Permita o microfone no navegador para perguntar por voz.",
-        "service-not-allowed": "Permita o microfone no navegador para perguntar por voz.",
-        "no-speech": "Não ouvi nada. Toque no microfone e fale pertinho do aparelho.",
-        "audio-capture": "Não encontrei um microfone neste aparelho. Escreva a pergunta.",
-        "network": "A voz precisa de internet e a conexão falhou. Confira a rede e tente de novo.",
-        "language-not-supported": "Este navegador não reconhece português por voz. Escreva a pergunta."
-      };
-      const texto = mensagens[evento.error] || "Não consegui ouvir agora. Tente de novo ou escreva a pergunta.";
-      mostrarAviso(texto);
-      dizer(texto);
-      finalizar(false);
-    };
-    reconhecimento.onend = ()=>finalizar(true);
-    try{ reconhecimento.start(); }
-    catch(e){
-      encerrado = true; reconhecimento = null;
-      mostrarAviso("Não consegui ligar o microfone agora. Tente de novo.");
-    }
-  }
-  botaoMic.addEventListener("click", ()=>{
-    if (ouvindoVoz || !encerrado){ finalizar(true); return; }
-    iniciar();
-  });
-  window.reiniciarMicrofone = function(){
-    // Volta o microfone ao estado inicial, pronto para ouvir de novo:
-    encerrado = true;
-    const rec = reconhecimento; reconhecimento = null;
-    if (rec){
-      rec.onstart = rec.onresult = rec.onerror = rec.onend = null;
-      try{ rec.abort(); }catch(e){}
-    }
-    textoFinal = ""; deuErro = false;
-    encerrarVisual();
-    mostrarAviso("");
-    botaoMic.disabled = false;
-  };
-})();
 </script>
 </body>
 </html>
