@@ -175,9 +175,13 @@ async function falarResposta(texto, botao){
   const audio = obterAudio();
   audio.onended = null; audio.onerror = null;
   try{
+    audio.muted = true;
     audio.src = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=";
     await audio.play();
-  }catch(e){}
+    audio.pause();
+    audio.muted = false;
+    audio.volume = 1;
+  }catch(e){ audio.muted = false; }
   preparandoAudio = true;
   if (botao){ botao.textContent = "Carregando áudio..."; botao.classList.add("carregando"); botao.disabled = true; }
   estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
@@ -203,7 +207,10 @@ async function falarResposta(texto, botao){
     audio.onended = terminou;
     audio.onerror = ()=>{ audioAtual = null; if (botao){ botao.textContent = "🔊 OUVIR"; botao.classList.remove("carregando"); botao.disabled = false; } falarNavegador(texto); };
     clearTimeout(limiteTempo);
+    audio.muted = false;
+    audio.volume = 1;
     audio.src = dados.audioUrl;
+    audio.load();
     await audio.play();
   }catch(e){
     clearTimeout(limiteTempo);
