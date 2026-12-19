@@ -1,6 +1,6 @@
 {
  "descricao": "Base do Tutor HVAC: 6 referências da skill hvac do Prof. Jesué Graciliano da Silva, fatiadas por seção.",
- "total_trechos": 1342,
+ "total_trechos": 1357,
  "trechos": [
   {
    "id": 1,
@@ -8053,6 +8053,96 @@
    "fonte": "Emerson Refrigeration Manual – Part 5 (Installation and Service)",
    "secao": "Useful Engineering Data — sistema refrigeração carga refrigerante serviço manutenção",
    "texto": "[sistema refrigeração carga refrigerante serviço manutenção] The following reference tables and charges cover miscellaneous data and conversion factors frequently required in engineering calculations. Data specifically pertaining to refrigeration has been included where appropriate in previous sections. 1675 W. Campbell Rd. Form No. AE 105 R2 (10/06)) Emerson®, Emerson. Consider It Solved™, Emerson Climate Technologies™ and Sidney, OH 45365 the Emerson Climate Technologies™ logo are the trademarks and service marks of Emerson Electric Co. and are used with the permission of Emerson Electric Co. EmersonClimate.com Copelametic®, Copeland®, and the Copeland® brand products logo are the trademarks and service marks of Emerson Climate Technologies, Inc. All other trademarks are the property of their respective owners."
+  },
+  {
+   "id": 1343,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "Fluidos refrigerantes são substâncias químicas que têm como principal característica a absorção de calor do ambiente refrigerado enquanto se vaporizam. Há diversos tipos de fluidos refrigerantes, tais como os hidrocarbonetos halogenados, misturas azeotrópicos, hidrocarbonetos, componentes inorgânicos e misturas não azeotrópicas. Na figura 9.1 ilustra-se um cilindro típico de fluido refrigerante."
+  },
+  {
+   "id": 1344,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "componentes inorgânicos e misturas não azeotrópicas. Na figura 9.1 ilustra-se um cilindro típico de fluido refrigerante. Os hidrocarbonetos halogenados são conhecidos como compostos químicos desde o final do século XIX. Entretanto, seu estudo como refrigerante teve início no começo do século XX, com Thomas Midley. Eles possuem em sua composição um ou mais átomos dos seguintes halogênios: cloro, fl úor e bromo. As duas marcas mais tradicionais são o Freon (DuPont) e o Frigen (Hoechst). Os nomes dos fluidos halogenados são formados por meio de três algarismos (conforme método da Ashrae): g 1o algarismo = número de átomos de carbono menos 1 (omitir o zero); g 2o algarismo = número de átomos de hidrogênio mais 1; g 3º algarismo = número de átomos de fl úor."
+  },
+  {
+   "id": 1345,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "uormetano F - 21 ou R - 21 C2 Cl2 F4 Tricloromonofl uoretano F - 114 ou R - 114 C2 H2 F4 ou CH2F-CF3 F - 134 ou R – 134a As misturas azeotrópicas não podem ser separadas em seus componentes por destilação. Elas se evaporam e se condensam como substâncias simples, ou seja, com temperatura constante. No entanto, com propriedades diferentes dos seus constituintes. Exemplo: R 500 e R 502. Os hidrocarbonetos são usados como refrigerantes nas indústrias petroquímicas. Os principais exemplos são: Os compostos inorgânicos têm como principal representante a amônia, que é muito utilizada em aplicações industriais. A nomenclatura dos compos- tos inorgânicos é dada pelo número 7 seguido do peso molecular da substância. Como exemplo tem-se o R 717 → amônia. Fórmula química Nome químico Classifi cação numérica NH3 Amônia 717 H2O Água 718"
+  },
+  {
+   "id": 1346,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": ", o R401B, o R402A, o R408A, o R402B. Já os representantes mais comuns dos HFCs são o R134a, R404a, R507, R407C e R410A. Para substituição do CFC por um HCFC, deve-se consultar os fabricantes e analisar o efeito dos novos fluidos no desempenho do sistema. A empresa DuPont, por exemplo, proprietária das marcas Suva e Freon, apresenta informações completas sobre seus fluidos em seu website. Um dos fluidos não nocivos à camada de ozônio é o R134a. Na tabela 9.3 apresenta-se algumas de suas propriedades. Calor específi co do líquido 1,26 kJ/kg.K Calor latente de vaporização 215,5 kJ/kg Temperatura crítica 101,15oC Os blends, como são chamados os fluidos formados por mistura de outros fluidos, resolvem temporariamente o problema, pois apresentam R22 em sua composição na proporção."
+  },
+  {
+   "id": 1347,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "por mistura de outros fluidos, resolvem temporariamente o problema, pois apresentam R22 em sua composição na proporção. Nas figuras 9.3 a 9.9 tem-se diagramas de pressão versus entalpia para alguns fluidos refrigerantes comuns. Esses diagramas podem ser utilizados para determinação do coefi ciente de desempenho dos sistemas de refrigeração pelo método gráfi co. Sempre que houver necessidade de troca de um compressor, é fundamental realizar o recolhimento do fluido refrigerante e somente depois soltar os tubos de sucção e descarga do mesmo, utilizando um maçarico."
+  },
+  {
+   "id": 1348,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "olhimento do fluido refrigerante e somente depois soltar os tubos de sucção e descarga do mesmo, utilizando um maçarico. Esse recolhimento do fluido refrigerante tem como objetivo evitar que o CFC utilizado seja liberado para a atmosfera no ato de abertura do sistema e, assim, prejudicar a camada de ozônio. Esse processo é realizado por intermédio de um recolhedor de fluido refrigerante, como aparece na figura 9.10. O processo de recolhimento somente poderá ser realizado se, e somente se, o sistema estiver hermeticamente fechado. Isso garante que no interior do sistema, exista somente fluido refrigerante. Os equipamentos necessários para a realização deste procedimento são: válvula perfuradora, conjunto de manômetros, recolhedor de fluido refrigerante e cilindro de fluido refrigerante (figura 9.11)."
+  },
+  {
+   "id": 1349,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "perfuradora, conjunto de manômetros, recolhedor de fluido refrigerante e cilindro de fluido refrigerante (figura 9.11). A limpeza nos componentes do sistema faz-se necessária devido ao acúmulo de resíduos como óleo, lama ácida, carvão e outros elementos resultantes da queima ou decomposição provocada pela penetração da umidade no sistema de refrigeração. No caso de um compressor cujo motor elétrico queimou, o resíduo da queima se infi ltrará por todo o sistema. Para substituir o compressor é necessária uma limpeza nos componentes e nas tubulações que os interligam utilizando um solvente próprio. Caso não seja efetuada essa limpeza, os resíduos irão para o novo compressor, contaminando o seu óleo e reduzindo sua vida útil."
+  },
+  {
+   "id": 1350,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "seja efetuada essa limpeza, os resíduos irão para o novo compressor, contaminando o seu óleo e reduzindo sua vida útil. Com a inserção dos novos fluidos refrigerantes no mercado a preocupação com a realização correta da evacuação e desidratação do sistema ganhou maior importância. Este procedimento se faz necessário na substituição de qualquer componente mecânico do sistema que envolva solda. Primeiramente, as soldas devem ser verifi cadas por meio de pressurização com nitrogênio para assegurar-se da não existência de vazamento. Com o vácuo, tem-se o objetivo de garantir a completa eliminação da umidade no interior da tubulação. Dessa maneira, evacuamos e desidratamos o sistema, retirando vapores não condensáveis e a umidade, elementos responsáveis por problemas como entupimento no dispositivo de expansão – devido à umidade transportada pelo fluido refrigerante, que forma cristais de gelo no dispositivo de expansão e corrosão – devido à presença de umidade misturada com o gás refrigerante, que causa a formação de ácidos."
+  },
+  {
+   "id": 1351,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "vácuo alternativa ou rotativa de único estágio não conseguiríamos evaporar a água à temperatura ambiente (figura 9.12). Na tabela 9.6 observa-se a relação entre a temperatura de evaporação da água em pressões convertidas. Dessa forma constata-se, por exemplo, que com um nível de vácuo de 250 microns a umidade no ar se vaporiza a -31oC. Com uma bomba de vácuo, esse valor é atingido e tem-se a garantia de que toda umidade será retirada de dentro do sistema."
+  },
+  {
+   "id": 1352,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "om uma bomba de vácuo, esse valor é atingido e tem-se a garantia de que toda umidade será retirada de dentro do sistema. Quando um sistema de refrigeração ou de climatização precisa ser aberto para, ou quando foi violado de alguma maneira, comprometendo a permanência do fluido refrigerante dentro do mesmo, há a necessidade da troca do fi ltro secador e a realização da evacuação do sistema para posterior carga de fluido refrigerante. Nas figuras 9.13 e 9.14, ilustra-se os processos mais comuns para essa carga. Observa-se que na primeira situação a carga de vapor se dá na linha de sucção do compressor. Na segunda a carga é realizada na linha de líquido. Em ambos os casos é fundamental a correta medição da quantidade de fluido que deve ser adicionada, utilizando-se para tanto de uma balança de precisão."
+  },
+  {
+   "id": 1353,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "a correta medição da quantidade de fluido que deve ser adicionada, utilizando-se para tanto de uma balança de precisão. Para se realizar o retrofi t de um sistema de refrigeração que utiliza CFC é preciso, inicialmente, que se faça o recolhimento do fluido, que deve ser armazenado corretamente e encaminhado para neutralização."
+  },
+  {
+   "id": 1354,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "icialmente, que se faça o recolhimento do fluido, que deve ser armazenado corretamente e encaminhado para neutralização. Após o recolhimento é importante que se troque o compressor por um modelo compatível com o óleo utilizado nos sistemas com R134a. Essa preocupação se deve ao fato de que uma das principais características desejáveis de um óleo lubrifi cante para refrigeração, além das lubrifi cantes, é a miscibilidade com o gás refrigerante. Tal característica garante a circulação do óleo no sistema de refrigeração e o seu retorno para o compressor, sem produzir bolhas de óleo no evaporador e no condensador. Os óleos minerais e sintéticos, normalmente utilizados com o CFC, são miscíveis em todas as faixas de temperatura e concentrações. Porém, devido a sua alta polaridade, o R134a é totalmente imiscível com esses óleos, tornando necessária a utilização de novos tipos de óleos. Assim, foram desenvolvidos especialmente óleos sintéticos de alta polaridade, do tipo éster, para o uso com R134a."
+  },
+  {
+   "id": 1355,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "leos. Assim, foram desenvolvidos especialmente óleos sintéticos de alta polaridade, do tipo éster, para o uso com R134a. É importante também trocar o fi ltro secador por um modelo compatível com o novo fluido, pois os óleos tipo éster são propensos à absorção de umidade, resultando na formação de ácidos. Na figura 9.15, observa-se a comparação da absorção da umidade pelo sistema utilizando óleo tipo éster e óleo mineral, ao longo do tempo. Os níveis de vácuos para o sistema com R134a são iguais àqueles para o sistema com R12. No entanto, se não forem tomados os devidos cuidados para prevenir a entrada de umidade no componente antes da montagem, o tempo de aplicação do vácuo será mais longo para atingir os limites aceitáveis, tanto de umidade como de não condensáveis."
+  },
+  {
+   "id": 1356,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "mpo de aplicação do vácuo será mais longo para atingir os limites aceitáveis, tanto de umidade como de não condensáveis. Quanto a soldas, as composições da solda prata não são alteradas. No entanto, a solda deve ser realizada com o material-base isento de resíduos ou lubrifi cantes, para não ocorrer falhas no material depositado. A molécula do fluido refrigerante R134a é muito menor do que a do R12. Isso signifi ca que a solda deve ser perfeita ou o índice de vazamento aumentará."
+  },
+  {
+   "id": 1357,
+   "fonte": "Fluidos Refrigerantes (livro do Prof. Jesué, cap. 9)",
+   "secao": "Capítulo 9 — Fluidos Refrigerantes",
+   "texto": "s de montagem de sistemas com R134a. Na figura 9.16 aparece um detector de vazamentos utilizado na área de refrigeração. É muito importante não misturar materiais utilizados para gases CFC com materiais utilizados para gases HFC. E não deixar o sistema aberto (exposto ao ar), pois o óleo utilizado no compressor de produtos com o gás refrigerante R-134a absorve rapidamente a umidade do ar, causando, com o tempo, alterações químicas e formação de ácidos, que poderão provocar até a queima do compressor."
   }
  ]
 }
