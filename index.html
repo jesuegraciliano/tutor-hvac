@@ -162,7 +162,7 @@ function falarNavegador(texto){
     speechSynthesis.speak(u);
   });
 }
-async function falarResposta(texto){
+async function falarResposta(texto, botao){
   pararFala();
   const meuId = idFala;
   // Destrava o áudio dentro do toque (exigência do Safari/iPhone):
@@ -173,6 +173,7 @@ async function falarResposta(texto){
     await audio.play();
   }catch(e){}
   preparandoAudio = true;
+  if (botao) botao.textContent = "⏳ Preparando a voz...";
   estadoMascote("falando", "Preparando a voz... pode levar alguns segundos.");
   const controleTempo = new AbortController();
   const limiteTempo = setTimeout(()=>controleTempo.abort(), 45000);
@@ -186,13 +187,15 @@ async function falarResposta(texto){
     preparandoAudio = false;
     if (!r.ok || !dados.audioUrl) throw new Error(dados.erro || "sem audio");
     audioAtual = audio;
+    if (botao) botao.textContent = "🔊 Falando...";
     estadoMascote("falando", "Falando a resposta...");
     const terminou = ()=>{
       audioAtual = null;
+      if (botao) botao.textContent = "🔊 OUVIR";
       estadoMascote("", frases[fraseAtual]); rodarFrases();
     };
     audio.onended = terminou;
-    audio.onerror = ()=>{ audioAtual = null; falarNavegador(texto); };
+    audio.onerror = ()=>{ audioAtual = null; if (botao) botao.textContent = "🔊 OUVIR"; falarNavegador(texto); };
     clearTimeout(limiteTempo);
     audio.src = dados.audioUrl;
     await audio.play();
@@ -201,13 +204,14 @@ async function falarResposta(texto){
     if (meuId !== idFala) return;
     preparandoAudio = false;
     audioAtual = null;
+    if (botao) botao.textContent = "🔊 OUVIR";
     falarNavegador(texto);
   }
 }
 function adicionarBotaoOuvir(destino, texto){
   const ouvir = document.createElement("button");
   ouvir.type = "button"; ouvir.className = "ouvir"; ouvir.textContent = "🔊 OUVIR";
-  ouvir.addEventListener("click", ()=>falarResposta(texto));
+  ouvir.addEventListener("click", ()=>falarResposta(texto, ouvir));
   destino.appendChild(document.createElement("br"));
   destino.appendChild(ouvir);
 }
